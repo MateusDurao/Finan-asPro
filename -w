@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinançasPro — Gestão Financeira Pessoal</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <span class="icon">💰</span>
+      <span>FinançasPro</span>
+    </div>
+    <nav class="nav-menu">
+      <button class="nav-item active" data-page="dashboard">
+        <span class="nav-icon">📊</span><span>Dashboard</span>
+      </button>
+      <button class="nav-item" data-page="transacoes">
+        <span class="nav-icon">↕️</span><span>Transações</span>
+      </button>
+      <button class="nav-item" data-page="usuarios">
+        <span class="nav-icon">👤</span><span>Usuários</span>
+      </button>
+      <button class="nav-item" data-page="categorias">
+        <span class="nav-icon">🏷️</span><span>Categorias</span>
+      </button>
+    </nav>
+  </aside>
+
+  <!-- ── Main ── -->
+  <div class="main">
+    <header class="topbar">
+      <h1 id="page-title">Dashboard</h1>
+      <div class="user-selector">
+        <label for="sel-usuario">Usuário:</label>
+        <select id="sel-usuario">
+          <option value="">Todos</option>
+        </select>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- ── Dashboard ── -->
+      <section id="page-dashboard" class="page active">
+        <div class="summary-grid">
+          <div class="summary-card receita">
+            <div class="label">Receitas</div>
+            <div class="value" id="card-receitas">R$ 0,00</div>
+          </div>
+          <div class="summary-card despesa">
+            <div class="label">Despesas</div>
+            <div class="value" id="card-despesas">R$ 0,00</div>
+          </div>
+          <div class="summary-card investimento">
+            <div class="label">Investimentos</div>
+            <div class="value" id="card-investimentos">R$ 0,00</div>
+          </div>
+          <div class="summary-card saldo">
+            <div class="label">Saldo Livre</div>
+            <div class="value" id="card-saldo">R$ 0,00</div>
+          </div>
+        </div>
+
+        <div class="chart-section">
+          <div class="card">
+            <h3>Gastos por Categoria</h3>
+            <div class="chart-wrapper">
+              <canvas id="pieChart"></canvas>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Top Despesas</h3>
+            <ul class="rank-list" id="rank-list">
+              <li class="empty-state"><div class="icon">📋</div><p>Nenhuma despesa registrada</p></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── Transações ── -->
+      <section id="page-transacoes" class="page">
+        <div class="table-card">
+          <div class="table-header">
+            <h3>Transações</h3>
+            <button class="btn btn-primary" id="btn-nova-transacao">+ Nova Transação</button>
+          </div>
+          <div id="transacoes-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Descrição</th>
+                  <th>Usuário</th>
+                  <th>Categoria</th>
+                  <th>Tipo</th>
+                  <th>Valor</th>
+                  <th>Data</th>
+                  <th>Status</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="transacoes-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── Usuários ── -->
+      <section id="page-usuarios" class="page">
+        <div class="table-card">
+          <div class="table-header">
+            <h3>Usuários</h3>
+            <button class="btn btn-primary" id="btn-novo-usuario">+ Novo Usuário</button>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>#</th><th>Nome</th><th>E-mail</th><th>Salário Mensal</th><th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="usuarios-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ── Categorias ── -->
+      <section id="page-categorias" class="page">
+        <div class="table-card">
+          <div class="table-header">
+            <h3>Categorias</h3>
+            <button class="btn btn-primary" id="btn-nova-categoria">+ Nova Categoria</button>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>#</th><th>Nome da Categoria</th><th>Tipo / Grupo</th><th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="categorias-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /layout -->
+
+<!-- ── Modal Transação ── -->
+<div class="modal-overlay" id="modal-transacao">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="modal-transacao-title">Nova Transação</h2>
+      <button class="modal-close" data-close="modal-transacao">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="t-id" />
+      <div class="form-group">
+        <label>Descrição *</label>
+        <input type="text" id="t-descricao" placeholder="Ex.: Aluguel de maio" />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Valor (R$) *</label>
+          <input type="number" id="t-valor" min="0" step="0.01" placeholder="0,00" />
+        </div>
+        <div class="form-group">
+          <label>Data *</label>
+          <input type="date" id="t-data" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Usuário *</label>
+          <select id="t-usuario"></select>
+        </div>
+        <div class="form-group">
+          <label>Categoria *</label>
+          <select id="t-categoria"></select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Status</label>
+        <select id="t-status">
+          <option>Confirmado</option>
+          <option>Pendente</option>
+          <option>Cancelado</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-danger" data-close="modal-transacao">Cancelar</button>
+      <button class="btn btn-primary" id="btn-save-transacao">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Modal Usuário ── -->
+<div class="modal-overlay" id="modal-usuario">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="modal-usuario-title">Novo Usuário</h2>
+      <button class="modal-close" data-close="modal-usuario">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="u-id" />
+      <div class="form-group">
+        <label>Nome *</label>
+        <input type="text" id="u-nome" placeholder="Nome completo" />
+      </div>
+      <div class="form-group">
+        <label>E-mail *</label>
+        <input type="email" id="u-email" placeholder="email@exemplo.com" />
+      </div>
+      <div class="form-group">
+        <label>Salário Mensal (R$)</label>
+        <input type="number" id="u-salario" min="0" step="0.01" placeholder="0,00" />
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-danger" data-close="modal-usuario">Cancelar</button>
+      <button class="btn btn-primary" id="btn-save-usuario">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Modal Categoria ── -->
+<div class="modal-overlay" id="modal-categoria">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="modal-categoria-title">Nova Categoria</h2>
+      <button class="modal-close" data-close="modal-categoria">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="c-id" />
+      <div class="form-group">
+        <label>Nome da Categoria *</label>
+        <input type="text" id="c-nome" placeholder="Ex.: Alimentação" />
+      </div>
+      <div class="form-group">
+        <label>Tipo / Grupo *</label>
+        <select id="c-tipo">
+          <option>Despesa</option>
+          <option>Receita</option>
+          <option>Investimento</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-danger" data-close="modal-categoria">Cancelar</button>
+      <button class="btn btn-primary" id="btn-save-categoria">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Toast ── -->
+<div id="toast"></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>

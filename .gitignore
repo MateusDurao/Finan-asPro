@@ -1,0 +1,4 @@
+node_modules/
+financas.db
+package-lock.json
+.claude/
